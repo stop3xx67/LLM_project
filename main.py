@@ -1,48 +1,49 @@
 from llm_client import call_llm
 from prompts import build_prompt
-import json
+from openai import OpenAIError
+from schemas import TextAnalysis
 from prompts import PROMPT_V1, PROMPT_V2, PROMPT_V3
+from pydantic import ValidationError
 
 
-def process_text(text: str, system_prompt: str) -> dict | None:
+def process_text(text: str, system_prompt: str) -> TextAnalysis | None:
     prompt = build_prompt(text)
-    answer = call_llm(prompt, system_prompt)
 
     try:
-        result = json.loads(answer)
+        return call_llm(prompt, system_prompt)
 
-    except json.JSONDecodeError:
-        print('Something went wrong')
+    except ValidationError as e:
+        print(f'Ошибка валидации ответа: {e}')
         return None
 
-    return result
-
+    except OpenAIError as e:
+        print(f'Ошибка OpenAI API: {e}')
+        return None
 
 if __name__ == '__main__':
     texts = [
         'My laptop arrived damaged. The screen has a large crack, and I cannot turn it on. I would like a replacement or a full refund.',
         'Microsoft announced a new cloud computing service for small businesses. The service will launch in January and offer improved data security and lower storage costs.',
-        'Hi, we need to finish the project report by Friday. Please review the sales figures and send me your comments before Thursday afternoon.'
-        ]
+        'Hi, we need to finish the project report by Friday. Please review the sales figures and send me your comments before Thursday afternoon.',
+        'The company reported a significant increase in revenue this quarter and expects strong growth next year.',
+        'The delivery was delayed for two weeks, and the customer is unhappy with the lack of communication.'
+        ]   
 
-    prompts = [PROMPT_V1, PROMPT_V2, PROMPT_V3]
+    for i, text in enumerate(texts, start=1):
+        print(f'\n========== Text {i} ==========\n')
 
-    responses = [process_text(text, prompt) for prompt in prompts for text in texts]
+        answer = process_text(text, PROMPT_V3)
 
-    for i, prompt in enumerate(prompts, start=1):
-        for j, text in enumerate(texts, start=1):
-            answer = process_text(text, prompt)
+        if answer is None:
+            print('Ответ не получен или не прошёл валидацию')
+            continue
 
-            print(f'\n======== V{i} — Text {j} ========\n')
+        print('Summary:', answer.summary)
+        print('Category:', answer.category)
+        print('Sentiment:', answer.sentiment)
 
-            if answer is None:
-                print('Ошибка обработки ответа')
-                continue
+        print('\nKey points\n')
+        for k, point in enumerate(answer.key_points, start=1):
+            print(f'{k}. {point}')
 
-            print('Summary:', answer['summary'])
-
-            print('\nKey points\n')
-            for k, point in enumerate(answer['key_points'], start=1):
-                print(f'{k}. {point}')
-
-            print('\nResponse:', answer['response'])
+        print('\nFinal answer:', answer.final_answer)

@@ -105,3 +105,26 @@ Three prompt versions were tested on the same three texts:
 V3 sometimes repeats the original request without providing a useful next step.
 
 The comparison includes only three texts with one response per prompt. Further testing on more diverse inputs would help validate the choice.
+
+## Day 3 — Structured Output and Validation
+
+The LLM returns a structured response with five fields:
+
+- `summary`
+- `category`
+- `sentiment`
+- `key_points`
+- `final_answer`
+
+The response is validated with a Pydantic `TextAnalysis` schema.
+
+Validation checks:
+
+- required fields are present;
+- all text fields contain strings;
+- `sentiment` is one of `positive`, `neutral`, or `negative`;
+- `key_points` contains exactly three strings.
+
+The pipeline handles API errors and Pydantic validation errors without crashing.
+
+The pipeline was tested on five text examples. Additional local tests checked missing fields, invalid sentiment values, and an incorrect number of key points.
