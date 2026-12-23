@@ -72,4 +72,36 @@ The pipeline is tested with three types of input.
 - API requests may incur costs.
 - Model responses may contain inaccuracies.
 - Prompt instructions alone do not guarantee valid JSON.
-```
+
+## Prompt Comparison
+
+Three prompt versions were tested on the same three texts:
+
+1. Customer complaint about a damaged laptop.
+2. News about a cloud computing service.
+3. Internal message about a project deadline.
+
+### Results
+
+| Criterion | V1 | V2 | V3 |
+|---|---|---|---|
+| Valid JSON | 3/3 | 3/3 | 3/3 |
+| Summary under 30 words | 3/3 | 3/3 | 3/3 |
+| Exactly 3 key points | 3/3 | 3/3 | 3/3 |
+| Response within 2 sentences | 2/3 | 3/3 | 3/3 |
+
+### Observations
+
+- **V1** produced valid JSON but sometimes generated longer responses and assumed the role of the seller.
+- **V2** followed the length restrictions consistently but occasionally introduced unsupported assumptions.
+- **V3** produced concise responses grounded in the original text and followed the requested format.
+
+### Selected Prompt
+
+**V3 was selected** because it provided the best balance of format consistency, conciseness, and factual accuracy in these tests.
+
+### Limitations
+
+V3 sometimes repeats the original request without providing a useful next step.
+
+The comparison includes only three texts with one response per prompt. Further testing on more diverse inputs would help validate the choice.
