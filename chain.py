@@ -104,26 +104,8 @@ def self_check(text: str, answer: FinalAnswer) -> CheckAnswer | None:
     {answer.model_dump_json()}
     """
 
-    return call_llm(combined, SELF_CHECK_PROMPT, CheckAnswer)
-
-
-if __name__ == '__main__':
-    texts = [
-        'My laptop arrived damaged. The screen is cracked and I want a full refund.',
-        'My phone stopped charging. How can I fix it?',
-        'Thank you for the quick delivery. Everything arrived in perfect condition.',
-        'How much does the premium subscription cost? Are there any annual discounts?',
-        'What is the difference between machine learning and deep learning?'
-    ]
-
-    for i, text in enumerate(texts, start=1):
-        print(f'\n========== Text {i} ==========')
-        print('Input:', text)
-
-        result = main(text)
-
-        if result is None:
-            print('Pipeline failed')
-            continue
-
-        print('Final answer:', result.final_answer)
+    return call_llm(
+        combined,
+        SELF_CHECK_PROMPT,
+        CheckAnswer
+        )
