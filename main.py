@@ -1,8 +1,8 @@
-from llm_client import call_llm
+from llm_client import call_llm, classify_text
 from prompts import build_prompt
 from openai import OpenAIError
 from schemas import TextAnalysis
-from prompts import PROMPT_V1, PROMPT_V2, PROMPT_V3
+from prompts import PROMPT_V3, ROUTING_PROMPTS
 from pydantic import ValidationError
 
 
@@ -20,30 +20,34 @@ def process_text(text: str, system_prompt: str) -> TextAnalysis | None:
         print(f'Ошибка OpenAI API: {e}')
         return None
 
+
+def route_text(text: str) -> TextAnalysis | None:
+    classification = classify_text(text)
+
+    if classification is None:
+        return 'Не удалось классифицировать сообщение'
+
+    instruction = ROUTING_PROMPTS[classification.category]
+
+    responce = process_text(text, instruction)
+    return responce
+
+
 if __name__ == '__main__':
     texts = [
-        'My laptop arrived damaged. The screen has a large crack, and I cannot turn it on. I would like a replacement or a full refund.',
-        'Microsoft announced a new cloud computing service for small businesses. The service will launch in January and offer improved data security and lower storage costs.',
-        'Hi, we need to finish the project report by Friday. Please review the sales figures and send me your comments before Thursday afternoon.',
-        'The company reported a significant increase in revenue this quarter and expects strong growth next year.',
-        'The delivery was delayed for two weeks, and the customer is unhappy with the lack of communication.'
-        ]   
+        'My phone stopped charging. Please help me repair it.',
+        'The product arrived broken and I want a refund.',
+        'How can I reset my password?',
+        'How much does the premium plan cost?',
+        'Do you offer discounts for annual subscriptions?',
+        'Thank you for solving my problem so quickly.',
+        'The delivery was fast and the packaging was excellent.',
+        'What is the difference between machine learning and deep learning?',
+        'Can you explain how this service works?',
+        'I am very disappointed with the quality of the product.'
+    ]
 
-    for i, text in enumerate(texts, start=1):
-        print(f'\n========== Text {i} ==========\n')
-
-        answer = process_text(text, PROMPT_V3)
-
-        if answer is None:
-            print('Ответ не получен или не прошёл валидацию')
-            continue
-
-        print('Summary:', answer.summary)
-        print('Category:', answer.category)
-        print('Sentiment:', answer.sentiment)
-
-        print('\nKey points\n')
-        for k, point in enumerate(answer.key_points, start=1):
-            print(f'{k}. {point}')
-
-        print('\nFinal answer:', answer.final_answer)
+    for number, text in enumerate(texts, start=1):
+        print(f'\n========== Text {number} ==========\n')
+        result = route_text(text)
+        print(result)

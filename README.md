@@ -128,3 +128,34 @@ Validation checks:
 The pipeline handles API errors and Pydantic validation errors without crashing.
 
 The pipeline was tested on five text examples. Additional local tests checked missing fields, invalid sentiment values, and an incorrect number of key points.
+
+## Day 4 — Classification and Routing
+
+The pipeline first classifies each incoming text and then selects a response instruction based on the predicted category.
+
+Supported routing categories:
+
+- `support`
+- `feedback`
+- `complaint`
+- `sales`
+- `general_question`
+
+The classification result contains:
+
+- `category` — the type of user message;
+- `intent` — what the user wants to achieve.
+
+Routing flow:
+
+input text → classification → category and intent → category-specific instruction → final structured response
+
+Different categories use different response styles:
+
+- `support` — clear technical steps;
+- `complaint` — empathetic and careful response;
+- `sales` — concise response focused on benefits and the next action;
+- `feedback` — polite acknowledgement;
+- `general_question` — informative explanation.
+
+The pipeline was tested on 10 messages covering all supported categories. The tests showed that the predicted category determines which instruction is selected and changes the style of the final response.
