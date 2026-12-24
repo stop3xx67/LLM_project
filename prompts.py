@@ -49,5 +49,78 @@ ROUTING_PROMPTS = {
 }
 
 
+EXTRACT_MEANING_PROMPT = """
+Read the user's text and extract its meaning.
+
+Identify:
+1. What happened or what is being discussed.
+2. What the user wants or needs.
+3. The important details that must not be lost.
+
+Do not classify the request.
+Do not generate a final answer.
+Do not invent any facts.
+
+Return only valid JSON in this format:
+
+{
+    "main_topic": "What the text is about",
+    "user_need": "What the user wants or needs",
+    "important_details": [
+        "Important detail 1",
+        "Important detail 2"
+    ]
+}
+"""
+
+
+BUILD_FIELDS_PROMPT = """
+Build structured fields for the final response.
+
+Use only the provided extracted meaning and classification result.
+
+Create:
+- a concise summary;
+- the detected category;
+- the detected intent;
+- the sentiment;
+- exactly 3 relevant key points.
+
+Do not generate a final answer.
+Do not invent facts.
+Return the result according to the provided structured schema.
+"""
+
+
+FINAL_ANSWER_PROMPT = """
+Write a helpful response to the user using the provided structured fields.
+
+Address the user's intent and preserve important details.
+Adapt your tone and response style to the provided category-specific instruction.
+Use the sentiment to choose an appropriate tone.
+
+Offer a clear next step or answer the user's question directly.
+Do not invent facts, prices, policies, or guarantees.
+Do not claim that you have performed actions or can arrange refunds.
+If essential information is missing, ask a concise clarifying question.
+
+Return the response according to the provided structured schema.
+"""
+
+
+SELF_CHECK_PROMPT = """
+Compare the final answer with the original user text.
+
+Check whether the answer:
+- contradicts the original text;
+- invents facts or makes unsupported claims;
+- omits important details needed to address the user's request.
+
+Set is_valid to true if no issues are found.
+Otherwise set it to false and describe the issues.
+Return the result according to the provided schema.
+"""
+
+
 def build_prompt(text: str) -> str:
     return f"Text:\n{text}"

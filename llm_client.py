@@ -8,16 +8,23 @@ load_dotenv()
 client = OpenAI()
 
 
-def call_llm(prompt: str, system_prompt: str) -> str | TextAnalysis:
-    response = client.responses.parse(
-        model='gpt-6-luna',
-        input=prompt,
-        max_output_tokens=500,
-        instructions=system_prompt,
-        text_format=TextAnalysis
-        )
+def call_llm(prompt: str, system_prompt: str, schema) -> str | TextAnalysis:
+    try:
+        response = client.responses.parse(
+            model='gpt-6-luna',
+            input=prompt,
+            max_output_tokens=1000,
+            instructions=system_prompt,
+            text_format=schema
+            )
 
-    return response.output_parsed
+        return response.output_parsed
+
+    except OpenAIError as error:
+        return None
+
+    except ValueError:
+        raise ValueError('Недостаточно токенов, лимит: 1000')
 
 
 def classify_text(text: str) -> ClassificationResult | None:

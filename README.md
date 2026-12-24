@@ -159,3 +159,66 @@ Different categories use different response styles:
 - `general_question` — informative explanation.
 
 The pipeline was tested on 10 messages covering all supported categories. The tests showed that the predicted category determines which instruction is selected and changes the style of the final response.
+
+## Day 5 — Multi-step LLM Chain
+
+### Objective
+
+Build a multi-step LLM workflow where each stage uses the results of previous stages.
+
+### Pipeline
+
+1. **Extract Meaning** — identify the main topic, user need, and important details.
+2. **Classify Request** — determine the category and intent using the extracted meaning.
+3. **Build Structured Fields** — generate a summary, category, intent, sentiment, and key points.
+4. **Generate Final Answer** — create a helpful response using the structured fields.
+5. **Self-Check** — compare the generated answer with the original text and identify inconsistencies or missing details.
+
+### Project Structure
+
+- `chain.py` — implements the sequential workflow.
+- `llm_client.py` — handles OpenAI API requests and structured responses.
+- `prompts.py` — contains instructions for each stage.
+- `schemas.py` — defines Pydantic schemas.
+- `test_validation.py` — tests Pydantic validation.
+
+### Structured Outputs
+
+Each stage uses a Pydantic schema to validate its output.
+
+The self-check returns:
+
+- `is_valid` — whether the answer passed the check.
+- `issues` — a list of detected problems.
+
+### Testing
+
+The pipeline was tested on five different messages:
+
+- A complaint about a damaged laptop.
+- A technical support request.
+- Positive delivery feedback.
+- A question about subscription pricing.
+- A general question about machine learning.
+
+The console displays intermediate results and the final self-check.
+
+A deliberately incorrect answer was also prepared to test whether the self-check can detect contradictions and unsupported claims.
+
+### Limitations
+
+- The self-check can miss errors because it uses an LLM.
+- Each stage requires an API request, increasing cost and execution time.
+- Output token limits must be sufficient to complete structured responses.
+
+### Run
+
+Install dependencies:
+
+`pip install -r requirements.txt`
+
+Set `OPENAI_API_KEY` in the `.env` file.
+
+Run the pipeline:
+
+`python chain.py`
