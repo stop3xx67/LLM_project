@@ -3,11 +3,11 @@ from typing import Literal
 
 
 class TextAnalysis(BaseModel):
-    summary: str
+    summary: str = Field(max_length=200)
     category: str
     sentiment: Literal['positive', 'neutral', 'negative']
     key_points: list[str] = Field(min_length=3, max_length=3)
-    final_answer: str
+    final_answer: str = Field(max_length=1000)
 
 
 class ClassificationResult(BaseModel):
@@ -46,7 +46,7 @@ class StructuredFields(BaseModel):
 
 
 class FinalAnswer(BaseModel):
-    final_answer: str
+    final_answer: str = Field(max_length=1000)
 
 
 class CheckAnswer(BaseModel):

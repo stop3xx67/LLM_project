@@ -1,173 +1,291 @@
 # LLM Text Processing Pipeline
 
-A Python project for processing user messages with OpenAI LLMs, Pydantic, and a multi-step workflow.
-
-The pipeline extracts meaning, classifies requests, builds structured data, generates a helpful response, and checks the response against the original text.
+A multi-step LLM pipeline for analyzing user messages, classifying requests, generating structured responses, and handling errors reliably.
 
 ## Features
 
-- Text analysis using OpenAI API.
-- Structured outputs with Pydantic.
-- Request classification and intent detection.
-- Category-based response routing.
-- Multi-step LLM processing.
-- Response self-check.
-- Interactive text input.
-- Demo with five test examples.
-- Validation error handling.
+- Text analysis and meaning extraction
+- Request classification by category and intent
+- Category-based routing
+- Structured output with Pydantic
+- Multi-step LLM workflow
+- Response self-checking
+- Prompt comparison
+- API retries
+- Fallback prompts
+- Error handling and logging
+- Automated tests
 
-## Project Structure
+## Pipeline Architecture
 
-- `main.py` — interactive entry point.
-- `demo.py` — runs the pipeline on five example texts.
-- `chain.py` — implements the sequential LLM workflow.
-- `llm_client.py` — handles OpenAI API calls.
-- `prompts.py` — contains instructions for each stage.
-- `schemas.py` — defines Pydantic models.
-- `test_validation.py` — checks invalid structured data.
-- `requirements.txt` — project dependencies.
-- `.env.example` — environment variable template.
-- `.gitignore` — excludes secrets and temporary files.
+The pipeline processes each input through five stages.
 
-## Installation
+1. **Extract Meaning** — identifies the main topic, user need, and important details.
+2. **Classify Request** — determines the category and intent.
+3. **Build Structured Fields** — creates structured data using the previous results.
+4. **Generate Final Answer** — generates a response using category-specific instructions.
+5. **Self-Check** — checks whether the answer is consistent with the original input and preserves important details.
 
-Create a virtual environment.
-
-    python -m venv .venv
-
-Activate it on Windows PowerShell.
-
-    .venv\Scripts\Activate.ps1
-
-Install dependencies.
-
-    pip install -r requirements.txt
-
-## API Configuration
-
-Create a `.env` file in the project root.
-
-Add your OpenAI API key.
-
-    OPENAI_API_KEY=your_api_key_here
-
-Keep `.env` in `.gitignore` and never commit your API key.
-
-## Interactive Usage
-
-Run the application.
-
-    python main.py
-
-Enter a message and press Enter.
-
-Example input
-
-    My laptop arrived damaged. The screen is cracked, and I want a full refund.
-
-The pipeline analyzes the message and generates a response based on its meaning and category.
-
-## Demo
-
-Run five predefined examples.
-
-    python demo.py
-
-The examples cover complaints, technical support, feedback, sales, and general questions.
-
-## Multi-step Workflow
-
-The pipeline contains five stages.
-
-1. **Extract Meaning**
-
-   Identifies the main topic, user need, and important details.
-
-2. **Classify Request**
-
-   Uses the extracted meaning to determine the category and intent.
-
-3. **Build Structured Fields**
-
-   Combines the meaning and classification into a summary, category, intent, sentiment, and three key points.
-
-4. **Generate Final Answer**
-
-   Uses the structured fields to generate a helpful response. Category-specific instructions can guide the response style.
-
-5. **Self-Check**
-
-   Compares the final answer with the original text to detect contradictions, unsupported claims, and missing details.
-
-Each stage receives information from the previous stages where needed.
+A response is returned as successful only when the self-check passes.
 
 ## Supported Categories
 
-- `support` — technical assistance.
-- `feedback` — user feedback.
-- `complaint` — customer complaints.
-- `sales` — pricing and product inquiries.
-- `general_question` — general explanations.
+| Category | Response style |
+|---|---|
+| `support` | Clear technical instructions |
+| `complaint` | Empathetic and careful response |
+| `sales` | Concise explanation of benefits and next steps |
+| `feedback` | Polite acknowledgement |
+| `general_question` | Informative explanation |
 
-## Structured Output
+## Project Structure
 
-Pydantic schemas define the expected output of each stage.
+```text
+LLM/
+├── main.py
+├── chain.py
+├── llm_client.py
+├── prompts.py
+├── schemas.py
+├── demo.py
+├── compare_prompts.py
+├── tests/
+│   ├── test_errors.py
+│   └── test_fallback.py
+├── test_validation.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
+└── README.md
+```
 
-The structured fields include
+### Main Files
 
-- `summary` — a concise description of the message.
-- `category` — the detected request type.
-- `intent` — the user's goal.
-- `sentiment` — positive, neutral, or negative.
-- `key_points` — three important details.
+- `main.py` — interactive entry point.
+- `chain.py` — implements the multi-step processing workflow.
+- `llm_client.py` — handles API requests, structured responses, and errors.
+- `prompts.py` — stores system prompts, fallback prompts, and routing instructions.
+- `schemas.py` — defines Pydantic models.
+- `demo.py` — runs the pipeline on multiple example texts.
+- `compare_prompts.py` — compares three prompt variants on the same inputs.
+- `tests/` — contains automated tests for error handling and fallback behavior.
 
-The final generation stage returns `final_answer`.
+## Day 1 — Basic LLM Pipeline
 
-## Self-Check
+Implemented a basic text-processing pipeline using the OpenAI API.
 
-The verification stage returns
+The pipeline accepts text, builds a prompt, sends a request to the model, and processes the response.
 
-- `is_valid` — whether the checker found the answer acceptable.
-- `issues` — a list of detected problems.
+## Day 2 — Prompt Engineering
 
-Example successful check
+Separated prompt instructions from application logic.
 
-    is_valid: true
-    issues: []
+Compared three prompt variants using the same test texts.
 
-Example detected issue
+- **V1** — basic instructions.
+- **V2** — explicit length and format constraints.
+- **V3** — accuracy, brevity, and factual grounding.
 
-    is_valid: false
-    issues:
-    - The answer promises a refund tomorrow without supporting information.
+V3 was selected for the comparison task because it combines clear output requirements with instructions to avoid invented details.
 
-## Validation Tests
+The production pipeline uses separate prompts for each processing stage.
 
-Run local validation checks.
+## Day 3 — Structured Output
 
-    python test_validation.py
+Implemented structured responses using Pydantic and the OpenAI Responses API.
 
-These checks cover missing fields, invalid sentiment values, and an incorrect number of key points.
+The text analysis schema includes
 
-Local validation does not require API calls.
+- `summary`
+- `category`
+- `sentiment`
+- `key_points`
+- `final_answer`
 
-## Error Handling
+Pydantic validates the returned data and enforces the constraints defined in the schema.
 
-The pipeline checks for missing results between stages.
+## Day 4 — Classification and Routing
 
-API errors and invalid structured responses can interrupt processing of an individual message. The demo should continue with the remaining messages when a stage returns no result.
+Added request classification and category-based routing.
 
-## Limitations
+The model identifies the request category and intent.
 
-- LLM classification and self-check results can be incorrect.
-- Each message requires multiple API calls, which increases cost and latency.
-- Short output limits can truncate JSON responses.
-- The system cannot verify real refund policies, prices, or external actions without access to those systems.
+Python selects the corresponding instruction from `ROUTING_PROMPTS` and passes it to the answer-generation stage.
 
-## Possible Improvements
+The demo includes examples covering different request categories.
 
-- Add automated tests with mocked API responses.
-- Save intermediate results to JSON.
-- Track API usage and execution time.
-- Add a retry policy for temporary API failures.
-- Evaluate classification and self-check quality on a larger dataset.
+## Day 5 — Multi-Step LLM Chain
+
+Implemented a sequential workflow where each stage uses the results of previous stages.
+
+The final answer is checked against the original input.
+
+If the self-check fails or cannot be completed, the pipeline returns `None` instead of presenting the answer as successful.
+
+## Day 6 — Reliability and Guardrails
+
+Added reliability features to handle common failures.
+
+### API Retries
+
+The OpenAI client uses `max_retries=3` to retry eligible temporary API failures.
+
+### Fallback Prompts
+
+Meaning extraction and request classification use fallback prompts.
+
+If the primary call returns `None`, the pipeline makes one additional call using a simpler prompt and the same Pydantic schema.
+
+If the fallback also fails, the stage returns `None`.
+
+### Error Handling
+
+The pipeline handles
+
+- Invalid JSON
+- Missing required fields
+- Invalid field types
+- Schema validation errors
+- Empty parsed responses
+- API errors
+
+Errors are logged to help identify the failed stage.
+
+### Output Constraints
+
+The pipeline uses an output token limit and Pydantic field constraints to control response size and structure.
+
+### Automated Tests
+
+Tests use `unittest` and `unittest.mock` to simulate failures without making real API requests.
+
+Covered scenarios include
+
+- Invalid JSON
+- Missing fields
+- API connection errors
+- Output length violations
+- Successful fallback
+- Failure of both attempts
+- Successful primary request without fallback
+
+## Installation
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/stop3xx67/LLM_project.git
+cd LLM_project
+```
+
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows.
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+On Linux or macOS.
+
+```bash
+source .venv/bin/activate
+```
+
+### 3. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure the API Key
+
+Create a `.env` file in the project directory.
+
+```env
+OPENAI_API_KEY=your_api_key_here
+```
+
+Keep the `.env` file private and exclude it from Git.
+
+## Usage
+
+### Interactive Mode
+
+```bash
+python main.py
+```
+
+Enter a message to process it through the pipeline.
+
+### Run the Demo
+
+```bash
+python demo.py
+```
+
+The demo processes multiple test messages through the workflow.
+
+### Compare Prompts
+
+```bash
+python compare_prompts.py
+```
+
+This script compares prompt variants using the same input texts.
+
+### Run Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+To run only error-handling tests
+
+```bash
+python -m unittest discover -s tests -p "test_errors.py" -v
+```
+
+To run only fallback tests
+
+```bash
+python -m unittest discover -s tests -p "test_fallback.py" -v
+```
+
+## Example Input
+
+```text
+My laptop arrived damaged. The screen has a large crack,
+and I cannot turn it on. I would like a replacement or a full refund.
+```
+
+## Example Output
+
+```text
+Category: complaint
+Sentiment: negative
+
+Final answer:
+I'm sorry your laptop arrived damaged. Please contact the seller
+to request a replacement or refund.
+```
+
+The actual output may vary between model requests.
+
+## Technologies
+
+- Python
+- OpenAI API
+- Pydantic
+- python-dotenv
+- logging
+- unittest
+- unittest.mock
+
+## Project Goal
+
+The project demonstrates how to build a reliable LLM workflow with structured outputs, explicit routing, sequential processing, error handling, and response validation.

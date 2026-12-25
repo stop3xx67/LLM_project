@@ -26,6 +26,22 @@ Also identify the user's intent in a short snake_case phrase.
 Return only the fields required by the classification schema.
 """
 
+CLASSIFICATION_PROMPT_EXTRA = """
+Classify the user's request.
+
+Choose exactly one category:
+- support
+- feedback
+- complaint
+- sales
+- general_question
+
+Determine the user's intent in a short phrase.
+
+Use only the information provided.
+Follow the ClassificationResult schema.
+"""
+
 
 ROUTING_PROMPTS = {
     'complaint': 'Respond with empathy. Acknowledge the problem and suggest a clear next step.',
@@ -58,6 +74,19 @@ Return only valid JSON in this format:
         "Important detail 2"
     ]
 }
+"""
+
+
+EXTRACT_MEANING_PROMPT_EXTRA = """
+Extract the meaning of the user's text.
+
+Return only the required structured fields:
+- main_topic: one short sentence
+- user_need: one short sentence
+- important_details: exactly 3 short details
+
+Use only information explicitly stated in the original text.
+Do not add assumptions or invented facts.
 """
 
 

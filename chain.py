@@ -1,6 +1,15 @@
 from llm_client import call_llm
 from schemas import MeaningResult, ClassificationResult, StructuredFields, FinalAnswer, CheckAnswer
-from prompts import EXTRACT_MEANING_PROMPT, CLASSIFICATION_PROMPT, BUILD_FIELDS_PROMPT, FINAL_ANSWER_PROMPT, SELF_CHECK_PROMPT
+from prompts import (
+    EXTRACT_MEANING_PROMPT,
+    CLASSIFICATION_PROMPT,
+    BUILD_FIELDS_PROMPT,
+    FINAL_ANSWER_PROMPT,
+    SELF_CHECK_PROMPT,
+    ROUTING_PROMPTS,
+    EXTRACT_MEANING_PROMPT_EXTRA,
+    CLASSIFICATION_PROMPT_EXTRA
+    )
 
 
 def extract_meaning(text: str) -> MeaningResult | None:
@@ -9,6 +18,13 @@ def extract_meaning(text: str) -> MeaningResult | None:
         system_prompt=EXTRACT_MEANING_PROMPT,
         schema=MeaningResult
         )
+
+    if response is None:
+        response = call_llm(
+            text,
+            system_prompt=EXTRACT_MEANING_PROMPT_EXTRA,
+            schema=MeaningResult
+            )
 
     return response
 
@@ -21,6 +37,13 @@ def classify_request(meaning: MeaningResult) -> ClassificationResult | None:
         CLASSIFICATION_PROMPT,
         ClassificationResult
     )
+
+    if response is None:
+        response = call_llm(
+            meaning_text,
+            CLASSIFICATION_PROMPT_EXTRA,
+            ClassificationResult
+            )
 
     return response
 
@@ -47,12 +70,18 @@ def build_structured_fields(
     return response
 
 
-def generate_final_answer(fields: StructuredFields) -> FinalAnswer | None:
+def generate_final_answer(
+        fields: StructuredFields,
+        classification: ClassificationResult
+        ) -> FinalAnswer | None:
+    
     fields_text = fields.model_dump_json()
+
+    combined_text = (FINAL_ANSWER_PROMPT + "\n\n" + ROUTING_PROMPTS[classification.category])
 
     response = call_llm(
         fields_text,
-        FINAL_ANSWER_PROMPT,
+        combined_text,
         FinalAnswer
         )
 
@@ -78,7 +107,7 @@ def main(text: str) -> FinalAnswer | None:
         return None
     print('\n[3] Structured fields:', fields)
 
-    result = generate_final_answer(fields)
+    result = generate_final_answer(fields, classification)
     if result is None:
         print('Ошибка генерации ответа')
         return None
@@ -89,8 +118,14 @@ def main(text: str) -> FinalAnswer | None:
         print('Ошибка самопроверки')
         return None
 
+    if not check.is_valid:
+        print('Ответ не прошёл проверку')
+        print('Issues:', check.issues)
+        return None
+    
     print('\n[5] Valid:', check.is_valid)
     print('Issues:', check.issues)
+    print('\nFinal answer:', result.final_answer)
 
     return result
 
@@ -104,8 +139,10 @@ def self_check(text: str, answer: FinalAnswer) -> CheckAnswer | None:
     {answer.model_dump_json()}
     """
 
-    return call_llm(
+    result = call_llm(
         combined,
         SELF_CHECK_PROMPT,
         CheckAnswer
         )
+
+    return result

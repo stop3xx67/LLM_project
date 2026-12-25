@@ -1,14 +1,21 @@
-from openai import OpenAI, OpenAIError
+from openai import OpenAI, OpenAIError, APIStatusError
 from dotenv import load_dotenv
-from prompts import CLASSIFICATION_PROMPT
-from schemas import TextAnalysis, ClassificationResult
+import logging
+from pydantic import ValidationError
 
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s | %(levelname)s | %(message)s'
+)
+
+logger = logging.getLogger(__name__)
 
 load_dotenv()
-client = OpenAI()
+client = OpenAI(max_retries=3)
 
 
-def call_llm(prompt: str, system_prompt: str, schema) -> str | TextAnalysis:
+def call_llm(prompt: str, system_prompt: str, schema) -> str | None:
     try:
         response = client.responses.parse(
             model='gpt-6-luna',
@@ -18,10 +25,22 @@ def call_llm(prompt: str, system_prompt: str, schema) -> str | TextAnalysis:
             text_format=schema
             )
 
+        if response.output_parsed is None:
+            logger.warning('LLM returned None')
+            return None
+        
         return response.output_parsed
 
-    except OpenAIError as error:
+    except ValidationError as error:
+        logger.error(f'LLM returned invalid response {error}')
         return None
 
-    except ValueError:
-        raise ValueError('Недостаточно токенов, лимит: 1000')
+    except OpenAIError as error:
+        logger.error(f'API error {error}')
+        return None
+
+    except APIStatusError as error:
+        logger.error('Status: %s', error.status_code)
+        logger.error('Body: %s', error.body)
+        logger.error('Request ID: %s', error.request_id)
+        return None
