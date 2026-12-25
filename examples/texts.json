@@ -1,0 +1,42 @@
+[
+  {
+    "text": "My laptop arrived damaged. The screen is cracked and the device won't turn on. I would like a full refund.",
+    "expected_category": "complaint"
+  },
+  {
+    "text": "My phone stopped charging yesterday. How can I fix it without losing my data?",
+    "expected_category": "support"
+  },
+  {
+    "text": "Thank you for the quick delivery! The product works perfectly and I am very happy with it.",
+    "expected_category": "feedback"
+  },
+  {
+    "text": "How much does the premium subscription cost? Do you offer discounts for annual payments?",
+    "expected_category": "sales"
+  },
+  {
+    "text": "What is the difference between machine learning and deep learning?",
+    "expected_category": "general_question"
+  },
+  {
+    "text": "I cannot log into my account even after resetting my password. Please help me regain access.",
+    "expected_category": "support"
+  },
+  {
+    "text": "I was charged twice for my subscription this month. Please investigate and return the extra payment.",
+    "expected_category": "complaint"
+  },
+  {
+    "text": "The new dashboard is much easier to use. I especially like the improved search feature.",
+    "expected_category": "feedback"
+  },
+  {
+    "text": "Our company needs a solution for 50 employees. What business plans do you offer?",
+    "expected_category": "sales"
+  },
+  {
+    "text": "How does cloud computing work, and why do businesses use it?",
+    "expected_category": "general_question"
+  }
+]
